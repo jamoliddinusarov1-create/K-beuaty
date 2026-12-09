@@ -1,3 +1,13 @@
-/venv
-.venv
-\venv
+# Maxfiy sozlamalar
+.env
+
+# Virtual muhit
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Mahalliy baza
+db.sqlite3
