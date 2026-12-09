@@ -8,6 +8,7 @@ Faker==40.38.0
 idna==3.19
 paytechuz==0.4.1
 pillow==12.3.0
+python-dotenv==1.2.4
 psycopg2-binary==2.9.13
 requests==2.34.2
 sqlparse==0.6.0
