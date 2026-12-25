@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.http import Http404
 from .forms import OrderForm
 from orders.models import Order
 
@@ -22,6 +23,8 @@ def checkout(request):
             order.save()
 
             request.session['bag'] = {}  # savatni tozalash
+            # Buyurtma sahifasini faqat shu mijoz ocha olishi uchun eslab qolamiz
+            request.session['order_ids'] = request.session.get('order_ids', []) + [order.id]
 
             return redirect('checkout_success', order_number=order.id)
         else:
@@ -40,6 +43,10 @@ def checkout(request):
 
 
 def checkout_success(request, order_number):
+    # Begona odam boshqa mijozning buyurtmasini ko'ra olmasligi kerak
+    if order_number not in request.session.get('order_ids', []):
+        raise Http404("Buyurtma topilmadi")
+
     # Agar buyurtma topilmasa, crash bo'lmasdan foydalanuvchiga chiroyli 404 sahifasini ko'rsatadi
     order = get_object_or_404(Order, id=order_number)
     context = {
