@@ -10,22 +10,28 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Maxfiy qiymatlar .env faylidan o'qiladi (namuna: .env.example)
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-q8x_ncm64_2r7_v!x%8)!^#u-i2b9x&8ejent5185uwq^9985!'
+SECRET_KEY = os.environ['SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 
 # Application definition
@@ -88,11 +94,11 @@ WSGI_APPLICATION = 'uzshop_config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'uzshop_db',
-        'USER': 'uzshop_user',
-        'PASSWORD': '1234',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': os.environ.get('DB_NAME', 'uzshop_db'),
+        'USER': os.environ.get('DB_USER', 'uzshop_user'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
 
@@ -140,11 +146,7 @@ USE_TZ = True
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -156,33 +158,40 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
-# PAYTECHUZ = {
-#     'PAYME': {
-#         'PAYME_ID': 'your_payme_id',
-#         'PAYME_KEY': 'your_payme_key',
-#         'ACCOUNT_MODEL': 'orders.models.Order',
-#         'ACCOUNT_FIELD': 'id',
-#         'AMOUNT_FIELD': 'amount',
-#         'ONE_TIME_PAYMENT': True,
-#         'IS_TEST_MODE': True,
-#     },
-#     'CLICK': {
-#         'SERVICE_ID': 'your_service_id',
-#         'MERCHANT_ID': 'your_merchant_id',
-#         'MERCHANT_USER_ID': 'your_merchant_user_id',
-#         'SECRET_KEY': 'your_secret_key',
-#         'ACCOUNT_MODEL': 'orders.models.Order',
-#         'IS_TEST_MODE': True,
-#     },
-#     'UZUM': {
-#         'MERCHANT_ID': 'your_uzum_merchant_id',
-#         'MERCHANT_KEY': 'your_uzum_merchant_key',
-#         'ACCOUNT_MODEL': 'orders.models.Order',
-#         'IS_TEST_MODE': True,
-#     },
-# }
-# Litzensiya kaliti hali hal qilinmadi
-# export PAYTECH_LICENSE_API_KEY="sizning_litsenziya_kalitingiz"
+# To'lov tizimlari: kaliti .env'da berilgan tizimgina yoqiladi
+PAYTECHUZ = {}
+
+if os.environ.get('PAYME_KEY'):
+    PAYTECHUZ['PAYME'] = {
+        'PAYME_ID': os.environ.get('PAYME_ID', ''),
+        'PAYME_KEY': os.environ['PAYME_KEY'],
+        'ACCOUNT_MODEL': 'orders.models.Order',
+        'ACCOUNT_FIELD': 'id',
+        'AMOUNT_FIELD': 'amount',
+        'ONE_TIME_PAYMENT': True,
+    }
+
+if os.environ.get('CLICK_SECRET_KEY'):
+    PAYTECHUZ['CLICK'] = {
+        'SERVICE_ID': os.environ.get('CLICK_SERVICE_ID', ''),
+        'MERCHANT_ID': os.environ.get('CLICK_MERCHANT_ID', ''),
+        'MERCHANT_USER_ID': os.environ.get('CLICK_MERCHANT_USER_ID', ''),
+        'SECRET_KEY': os.environ['CLICK_SECRET_KEY'],
+        'ACCOUNT_MODEL': 'orders.models.Order',
+        'ACCOUNT_FIELD': 'id',
+        'ONE_TIME_PAYMENT': True,
+    }
+
+if os.environ.get('UZUM_PASSWORD'):
+    PAYTECHUZ['UZUM'] = {
+        'SERVICE_ID': os.environ.get('UZUM_SERVICE_ID', ''),
+        'USERNAME': os.environ.get('UZUM_USERNAME', ''),
+        'PASSWORD': os.environ['UZUM_PASSWORD'],
+        'ACCOUNT_MODEL': 'orders.models.Order',
+        'ACCOUNT_FIELD': 'id',
+        'AMOUNT_FIELD': 'amount',
+        'ONE_TIME_PAYMENT': True,
+    }
 
 JAZZMIN_SETTINGS = {
     "site_title": "UzShop Admin",

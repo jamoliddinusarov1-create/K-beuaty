@@ -9,6 +9,7 @@ idna==3.19
 paytechuz==0.4.1
 pillow==12.3.0
 psycopg2-binary==2.9.13
+python-dotenv==1.2.4
 requests==2.34.2
 sqlparse==0.6.0
 urllib3==2.7.0
