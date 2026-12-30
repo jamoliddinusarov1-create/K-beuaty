@@ -16,7 +16,13 @@
             <h5>{{ item.product.name }}</h5>
         </div>
         <div class="col-md-2">{{ item.product.price }} so'm</div>
-        <div class="col-md-2">Soni: {{ item.quantity }}</div>
+        <div class="col-md-2">
+            <form method="POST" action="{% url 'adjust_bag' item.product.id %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ max_quantity }}" class="form-control form-control-sm" aria-label="{{ item.product.name }} soni">
+                <button type="submit" class="btn btn-sm btn-outline-dark" title="Yangilash" aria-label="Yangilash"><i class="bi bi-arrow-repeat"></i></button>
+            </form>
+        </div>
         <div class="col-md-2">
             <form method="POST" action="{% url 'remove_from_bag' item.product.id %}">
                 {% csrf_token %}

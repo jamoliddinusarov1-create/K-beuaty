@@ -69,3 +69,9 @@ class BagTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['product_count'], 0)
         self.assertRedirects(self.client.get(reverse('checkout')), reverse('products'))
+
+    def test_bag_page_has_quantity_form(self):
+        self.add(2)
+        response = self.client.get(reverse('view_bag'))
+        self.assertContains(response, reverse('adjust_bag', args=[self.product.pk]))
+        self.assertContains(response, 'name="quantity" value="2"')
