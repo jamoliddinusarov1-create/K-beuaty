@@ -17,3 +17,21 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Buyurtma #{self.id} - {self.full_name} ({self.amount})"
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
+    # Mahsulot keyin o'chirilsa yoki narxi o'zgarsa ham, buyurtma tarixi saqlanib qoladi
+    product = models.ForeignKey(
+        'products.Product', null=True, on_delete=models.SET_NULL, related_name='+'
+    )
+    product_name = models.CharField(max_length=254)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField()
+
+    @property
+    def subtotal(self):
+        return self.price * self.quantity
+
+    def __str__(self):
+        return f"{self.product_name} x {self.quantity}"

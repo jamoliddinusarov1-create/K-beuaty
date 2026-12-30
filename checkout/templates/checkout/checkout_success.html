@@ -5,6 +5,11 @@
 <div class="text-center py-5">
     <h1 class="text-success">Rahmat, {{ order.full_name }}!</h1>
     <p class="fs-5">Buyurtma raqami: #{{ order.id }}</p>
+    <ul class="list-unstyled">
+        {% for item in order.items.all %}
+        <li>{{ item.product_name }} × {{ item.quantity }} — {{ item.subtotal }} so'm</li>
+        {% endfor %}
+    </ul>
     <p class="fs-5">Summa: {{ order.amount }} so'm</p>
     <p>Holati: {{ order.get_status_display }}</p>
     <a href="{% url 'products' %}" class="btn btn-dark mt-3">Xaridni davom ettirish</a>

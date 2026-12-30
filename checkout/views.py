@@ -1,9 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.db import transaction
 from django.http import Http404
 from bag.contexts import bag_contents
 from .forms import OrderForm
-from orders.models import Order
+from orders.models import Order, OrderItem
 
 
 def checkout(request):
@@ -17,7 +18,19 @@ def checkout(request):
         if form.is_valid():
             order = form.save(commit=False)
             order.amount = current_bag['total']
-            order.save()
+            # Buyurtma va uning mahsulotlari yo birga saqlanadi, yo umuman saqlanmaydi
+            with transaction.atomic():
+                order.save()
+                OrderItem.objects.bulk_create([
+                    OrderItem(
+                        order=order,
+                        product=item['product'],
+                        product_name=item['product'].name,
+                        price=item['product'].price,
+                        quantity=item['quantity'],
+                    )
+                    for item in current_bag['bag_items']
+                ])
 
             request.session['bag'] = {}  # savatni tozalash
             # Buyurtma sahifasini faqat shu mijoz ocha olishi uchun eslab qolamiz
