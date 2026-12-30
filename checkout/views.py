@@ -1,25 +1,22 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import Http404
+from bag.contexts import bag_contents
 from .forms import OrderForm
 from orders.models import Order
 
 
 def checkout(request):
-    bag = request.session.get('bag', {})
-    if not bag:
+    current_bag = bag_contents(request)
+    if not current_bag['bag_items']:
         messages.error(request, "Savatingiz bo'sh")
         return redirect('products')
 
     if request.method == 'POST':
         form = OrderForm(request.POST)
         if form.is_valid():
-            from bag.contexts import bag_contents
-            current_bag = bag_contents(request)
-            total = current_bag['total']
-
             order = form.save(commit=False)
-            order.amount = total
+            order.amount = current_bag['total']
             order.save()
 
             request.session['bag'] = {}  # savatni tozalash
@@ -31,9 +28,6 @@ def checkout(request):
             messages.error(request, "Iltimos, formani to'g'ri to'ldiring")
     else:
         form = OrderForm()
-
-    from bag.contexts import bag_contents
-    current_bag = bag_contents(request)
 
     context = {
         'form': form,

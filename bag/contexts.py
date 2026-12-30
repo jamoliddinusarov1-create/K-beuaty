@@ -1,22 +1,28 @@
-from decimal import Decimal
-from django.shortcuts import get_object_or_404
 from products.models import Product
 
 
 def bag_contents(request):
+    bag = request.session.get('bag', {})
+    # Do'kondan o'chirilgan yoki sotuvda qolmagan mahsulot savatda hisobga olinmaydi
+    products = Product.objects.filter(pk__in=bag.keys(), in_stock=True) if bag else []
+    products = {str(product.pk): product for product in products}
+
     bag_items = []
     total = 0
     product_count = 0
-    bag = request.session.get('bag', {})
 
     for item_id, quantity in bag.items():
-        product = get_object_or_404(Product, pk=item_id)
-        total += quantity * product.price
+        product = products.get(item_id)
+        if product is None:
+            continue
+        subtotal = quantity * product.price
+        total += subtotal
         product_count += quantity
         bag_items.append({
             'item_id': item_id,
             'quantity': quantity,
             'product': product,
+            'subtotal': subtotal,
         })
 
     context = {
