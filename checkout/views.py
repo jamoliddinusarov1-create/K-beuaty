@@ -18,6 +18,8 @@ def checkout(request):
         if form.is_valid():
             order = form.save(commit=False)
             order.amount = current_bag['total']
+            if request.user.is_authenticated:
+                order.user = request.user
             # Buyurtma va uning mahsulotlari yo birga saqlanadi, yo umuman saqlanmaydi
             with transaction.atomic():
                 order.save()

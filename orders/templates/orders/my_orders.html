@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Buyurtmalarim{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Buyurtmalarim</h1>
+{% for order in orders %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <h5 class="card-title">Buyurtma #{{ order.id }}</h5>
+            <span class="badge bg-secondary align-self-start">{{ order.get_status_display }}</span>
+        </div>
+        <p class="text-muted small">{{ order.created_at|date:"d.m.Y H:i" }}</p>
+        <ul class="list-unstyled">
+            {% for item in order.items.all %}
+            <li>{{ item.product_name }} × {{ item.quantity }} — {{ item.subtotal|som }}</li>
+            {% endfor %}
+        </ul>
+        <strong>Jami: {{ order.amount|som }}</strong>
+    </div>
+</div>
+{% empty %}
+<p class="text-muted">Hali buyurtma bermagansiz. <a href="{% url 'products' %}">Mahsulotlarni ko'rish</a></p>
+{% endfor %}
+{% endblock %}

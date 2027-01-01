@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -7,6 +8,11 @@ class Order(models.Model):
         ('paid', 'To\'landi'),
         ('cancelled', 'Bekor qilindi'),
         ('delivered', 'Yetkazildi'),
+    )
+    # Ro'yxatdan o'tmagan mijoz ham buyurtma bera oladi, unda bu maydon bo'sh qoladi
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, editable=False,
+        on_delete=models.SET_NULL, related_name='orders'
     )
     full_name = models.CharField(max_length=100)
     phone_number = models.CharField(max_length=20)
