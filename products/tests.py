@@ -23,3 +23,12 @@ class ProductPageTests(TestCase):
     def test_price_is_readable(self):
         response = self.client.get(reverse('products'))
         self.assertContains(response, '50\u00a0000')
+
+    def test_sold_out_product_has_no_buy_button(self):
+        url = reverse('product_detail', args=['krem'])
+        add_url = reverse('add_to_bag', args=[self.cream.pk])
+        self.assertContains(self.client.get(url), add_url)
+        Product.objects.update(in_stock=False)
+        response = self.client.get(url)
+        self.assertNotContains(response, add_url)
+        self.assertContains(response, 'Hozircha sotuvda')
