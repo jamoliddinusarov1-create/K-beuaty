@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from checkout.forms import OrderForm
 from orders.models import Order
 from products.models import Product
 
@@ -67,3 +68,13 @@ class CheckoutTests(TestCase):
         self.client.force_login(admin)
         response = self.client.get(reverse('admin:orders_order_change', args=[order.pk]))
         self.assertContains(response, 'Niqob')
+
+    def test_phone_number_is_normalized(self):
+        for phone in ('+998 90 123-45-67', '998(90)1234567', '901234567'):
+            form = OrderForm({**FORM, 'phone_number': phone})
+            self.assertTrue(form.is_valid(), phone)
+            self.assertEqual(form.cleaned_data['phone_number'], '+998901234567')
+
+    def test_wrong_phone_number_is_rejected(self):
+        for phone in ('123', 'telefon', '+7 900 123 45 67', '+998 90 123 45 6'):
+            self.assertFalse(OrderForm({**FORM, 'phone_number': phone}).is_valid(), phone)
