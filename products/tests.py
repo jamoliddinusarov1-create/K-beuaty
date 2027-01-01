@@ -1,3 +1,25 @@
-from django.test import TestCase
+from decimal import Decimal
 
-# Create your tests here.
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+
+from products.models import Product
+from products.templatetags.money import som
+
+
+class MoneyTests(SimpleTestCase):
+    def test_som(self):
+        self.assertEqual(som(Decimal('50000.00')), "50\u00a0000 so'm")
+        self.assertEqual(som(Decimal('1234567.50')), "1\u00a0234\u00a0567,50 so'm")
+        self.assertEqual(som(0), "0 so'm")
+
+
+class ProductPageTests(TestCase):
+    def setUp(self):
+        self.cream = Product.objects.create(
+            name='Krem', slug='krem', description='Namlovchi', price=50000
+        )
+
+    def test_price_is_readable(self):
+        response = self.client.get(reverse('products'))
+        self.assertContains(response, '50\u00a0000')

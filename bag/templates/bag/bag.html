@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load money %}
 {% block title %}Savat{% endblock %}
 
 {% block content %}
@@ -15,7 +16,7 @@
         <div class="col-md-4">
             <h5>{{ item.product.name }}</h5>
         </div>
-        <div class="col-md-2">{{ item.product.price }} so'm</div>
+        <div class="col-md-2">{{ item.product.price|som }}</div>
         <div class="col-md-2">
             <form method="POST" action="{% url 'adjust_bag' item.product.id %}" class="d-flex gap-2">
                 {% csrf_token %}
@@ -31,7 +32,7 @@
         </div>
     </div>
     {% endfor %}
-    <h3 class="mt-4">Umumiy summa: {{ total }} so'm</h3>
+    <h3 class="mt-4">Umumiy summa: {{ total|som }}</h3>
     <a href="{% url 'checkout' %}" class="btn btn-dark mt-2">Buyurtmani rasmiylashtirish</a>
 {% else %}
     <p>Savatingiz bo'sh</p>

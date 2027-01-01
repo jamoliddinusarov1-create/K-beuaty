@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load money %}
 {% block title %}Buyurtmani rasmiylashtirish{% endblock %}
 
 {% block content %}
 <h1 class="mb-4">Buyurtmani rasmiylashtirish</h1>
-<p class="fs-4">Jami summa: <strong>{{ total }} so'm</strong></p>
+<p class="fs-4">Jami summa: <strong>{{ total|som }}</strong></p>
 
 <form method="POST" class="col-md-6">
     {% csrf_token %}
