@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from products.models import Product
+from products.models import Category, Product
 from products.templatetags.money import som
 
 
@@ -32,3 +32,23 @@ class ProductPageTests(TestCase):
         response = self.client.get(url)
         self.assertNotContains(response, add_url)
         self.assertContains(response, 'Hozircha sotuvda')
+
+    def test_search_and_category_filter(self):
+        masks = Category.objects.create(name='Niqoblar', slug='niqoblar')
+        Category.objects.create(name="Bo'sh", slug='bosh')
+        mask = Product.objects.create(
+            name='Niqob', slug='niqob', description='Yuz uchun', price=1, category=masks
+        )
+
+        def found(**params):
+            return list(self.client.get(reverse('products'), params).context['products'])
+
+        self.assertEqual(found(), [mask, self.cream])
+        self.assertEqual(found(q='krem'), [self.cream])
+        self.assertEqual(found(q='yuz'), [mask])
+        self.assertEqual(found(category='niqoblar'), [mask])
+        self.assertEqual(found(q='krem', category='niqoblar'), [])
+
+        response = self.client.get(reverse('products'), {'q': 'yoq'})
+        self.assertContains(response, 'Mahsulot topilmadi')
+        self.assertEqual(list(response.context['categories']), [masks])

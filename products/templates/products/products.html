@@ -4,6 +4,22 @@
 
 {% block content %}
 <h1 class="mb-4">Bizning mahsulotlar</h1>
+<form method="GET" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Mahsulot qidirish" aria-label="Mahsulot qidirish">
+    </div>
+    <div class="col-md-4">
+        <select name="category" class="form-select" aria-label="Kategoriya">
+            <option value="">Barcha kategoriyalar</option>
+            {% for category in categories %}
+            <option value="{{ category.slug }}"{% if category.slug == category_slug %} selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-dark w-100">Qidirish</button>
+    </div>
+</form>
 <div class="row">
     {% for product in products %}
     <div class="col-md-3 mb-4">
@@ -18,12 +34,14 @@
                 <form method="POST" action="{% url 'add_to_bag' product.id %}" class="mt-2">
                     {% csrf_token %}
                     <input type="hidden" name="quantity" value="1">
-                    <input type="hidden" name="redirect_url" value="{{ request.path }}">
+                    <input type="hidden" name="redirect_url" value="{{ request.get_full_path }}">
                     <button type="submit" class="btn btn-dark w-100">Savatga qo'shish</button>
                 </form>
             </div>
         </div>
     </div>
+    {% empty %}
+    <p class="text-muted">Mahsulot topilmadi. <a href="{% url 'products' %}">Hammasini ko'rish</a></p>
     {% endfor %}
 </div>
 {% endblock %}

@@ -4,7 +4,7 @@ Koreya kosmetikasi do'koni uchun Django'da yozilgan sayt: mijoz mahsulotni tanla
 
 ## Imkoniyatlar
 
-- Mahsulotlar ro'yxati va har bir mahsulot sahifasi
+- Mahsulotlar ro'yxati, qidiruv, kategoriya bo'yicha filtr va har bir mahsulot sahifasi
 - Savat: qo'shish, miqdorini o'zgartirish, olib tashlash
 - Buyurtma berish, uni faqat bergan mijoz ko'ra oladi
 - Buyurtmada qaysi mahsulot, qancha va qaysi narxda olingani saqlanadi, sotuvchi buni admin panelda ko'radi
